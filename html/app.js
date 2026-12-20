@@ -74,6 +74,8 @@ function doesItemMatchFilter(item) {
     const q = (state.searchQuery || '').trim().toLowerCase();
     if (q !== '') {
         const hay = [
+            InventoryLanguage.text(item.label || ''),
+            InventoryLanguage.text(item.description || ''),
             item.label || '',
             item.name || '',
             item.description || '',
@@ -2924,7 +2926,7 @@ function renderInventoryModal() {
                 customBadge: `${krCount}/${krMax}`,
                 isVirtualKeyring: true,
                 metadata: { durability: 100 },
-                description: `Contiene ${krCount} su ${krMax} chiavi veicolo salvate. Clicca per aprirlo e spostare le chiavi anche direttamente nelle casse esterne.`
+                description: `Contiene ${krCount} ${InventoryLanguage.text("su")} ${krMax} chiavi veicolo salvate. Clicca per aprirlo e spostare le chiavi anche direttamente nelle casse esterne.`
             };
         }
 
@@ -3714,7 +3716,7 @@ function renderGivePlayersList() {
         if (pl.id === giveModalCtx.selectedId) row.classList.add('selected');
         const leadIcon = pl.isTestBot ? '' : (pl.isMasked ? '🤿 ' : '👤 ');
         row.innerHTML = `
-            <span>${leadIcon}${pl.name}</span>
+            <span data-no-i18n>${leadIcon}${pl.name}</span>
             <span class="give-player-meta-right">
                 ${pl.dir ? `<span class="give-player-dir">${pl.dir}</span>` : ''}
                 <span class="give-player-dist">${pl.dist}m</span>

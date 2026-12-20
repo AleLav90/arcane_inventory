@@ -21,7 +21,7 @@ local function drawBot3DText(coords, text)
     SetTextOutline()
     SetTextCentre(true)
     BeginTextCommandDisplayText('STRING')
-    AddTextComponentSubstringPlayerName(text)
+    AddTextComponentSubstringPlayerName(InvLocale.prompt(text))
     EndTextCommandDisplayText(sx, sy)
 end
 
@@ -98,7 +98,7 @@ if not InvConfig.DeathAndSearch or InvConfig.DeathAndSearch.EnableBuiltinHandsUp
         end
     end, false)
     RegisterCommand('-arcane_handsup', function() end, false)
-    RegisterKeyMapping('+arcane_handsup', 'Alza / Abbassa le Mani (RP)', 'keyboard', handsKey)
+    RegisterKeyMapping('+arcane_handsup', InvLocale.text('Alza / Abbassa le Mani (RP)'), 'keyboard', handsKey)
 end
 
 local function detectTargetSearchableState(targetId, tPed)
@@ -194,7 +194,7 @@ function InvClient.Trade.TriggerDirectPlayerSearch(targetId, stateHint)
     local tPed = resolveTargetPedById(targetId)
     local curState = detectTargetSearchableState(targetId, tPed) or stateHint
     if not tPed or not curState then
-        lib.notify({
+        InvLocale.notify({
             title = 'Perquisizione',
             description = 'Puoi perquisire solo soggetti feriti a terra, ammanettati o con le mani alzate!',
             type = 'warning'
@@ -205,7 +205,7 @@ function InvClient.Trade.TriggerDirectPlayerSearch(targetId, stateHint)
     if curState == 'handsup' and ds.RequireWeaponForHandsUpSearch == true then
         local myWep = GetSelectedPedWeapon(PlayerPedId())
         if not myWep or myWep == `WEAPON_UNARMED` then
-            lib.notify({
+            InvLocale.notify({
                 title = 'Perquisizione RP',
                 description = 'Devi impugnare un\'arma per perquisire un soggetto a mani alzate!',
                 type = 'error'
@@ -225,7 +225,7 @@ function InvClient.Trade.TriggerDirectPlayerSearch(targetId, stateHint)
 
     local completed = lib.progressBar({
         duration = durMs,
-        label = barLabel,
+        label = InvLocale.text(barLabel),
         useWhileDead = false,
         canCancel = true,
         disable = { move = true, car = true, combat = true },
@@ -241,7 +241,7 @@ function InvClient.Trade.TriggerDirectPlayerSearch(targetId, stateHint)
     local reState = detectTargetSearchableState(targetId, rePed)
     if not rePed or not reState or #(GetEntityCoords(PlayerPedId()) - GetEntityCoords(rePed)) > ((tonumber(ds.SearchDistance) or 2.6) + 0.8) then
         if InvClient.SetExternalBusy then InvClient.SetExternalBusy(false) end
-        lib.notify({
+        InvLocale.notify({
             title = 'Perquisizione Fallita',
             description = 'Il soggetto si è allontanato o ha abbassato le mani!',
             type = 'error'
@@ -272,7 +272,7 @@ function InvClient.Trade.TriggerDirectPlayerSearch(targetId, stateHint)
                 if not distOk or not checkSt then
                     activeSearchTargetId = nil
                     InvClient.CloseInventory()
-                    lib.notify({
+                    InvLocale.notify({
                         title = 'Perquisizione Interrotta',
                         description = 'Il soggetto non è più perquisibile o si è allontanato.',
                         type = 'warning'
@@ -295,7 +295,7 @@ RegisterNetEvent('arcane_inventory:client:forceCloseSearch', function(reason)
             InvClient.CloseInventory()
         end
         if reason then
-            lib.notify({ title = 'Perquisizione', description = reason, type = 'warning' })
+            InvLocale.notify({ title = 'Perquisizione', description = reason, type = 'warning' })
         end
     end
 end)
@@ -311,7 +311,7 @@ local function quickSearchCommand()
     if InvClient.IsBusy and InvClient.IsBusy() then return end
     local cand = InvClient.Trade.GetNearestSearchablePlayerCandidate(GetEntityCoords(PlayerPedId()))
     if not cand then
-        lib.notify({
+        InvLocale.notify({
             title = 'Perquisizione RP',
             description = 'Nessun soggetto perquisibile vicino (deve essere ferito a terra, ammanettato o con le mani alzate [X]).',
             type = 'warning',
@@ -417,10 +417,10 @@ RegisterNetEvent('arcane_inventory:client:spawnTradeTestBot', function(coords, l
             local dist = #(pCoords - bCoords)
             if dist < 10.0 and highlightedTargetId ~= -1 then
                 local poseSub = testBotPose == 'dead'
-                    and '~r~[A TERRA] ~w~Premi [TAB] per Perquisire Stile Tarkov'
+                    and ('~r~[' .. InvLocale.text('A TERRA') .. '] ~w~' .. InvLocale.text('Premi [TAB] per Perquisire Stile Tarkov'))
                     or (testBotPose == 'handsup'
-                        and '~y~[MANI IN ALTO] ~w~Premi [TAB] per Perquisire o Scambiare'
-                        or '~w~Apri [TAB] per Dare Oggetti o Scambiare')
+                        and ('~y~[' .. InvLocale.text('MANI IN ALTO') .. '] ~w~' .. InvLocale.text('Premi [TAB] per Perquisire o Scambiare'))
+                        or ('~w~' .. InvLocale.text('Apri [TAB] per Dare Oggetti o Scambiare')))
                 drawBot3DText(vec3(bCoords.x, bCoords.y, bCoords.z + 1.06), testBotName)
                 drawBot3DText(vec3(bCoords.x, bCoords.y, bCoords.z + 0.92), poseSub)
                 Wait(0)
@@ -467,13 +467,13 @@ end)
 
 lib.callback.register('arcane_inventory:client:promptTradeInvite', function(senderName)
     local res = lib.alertDialog({
-        header = '🔄 Richiesta di Scambio Sicuro',
-        content = ('**%s** vuole avviare uno scambio sicuro di oggetti con te.\n\nVuoi accettare e aprire il tavolo di scambio?'):format(senderName or 'Uno sconosciuto vicino'),
+        header = InvLocale.text('🔄 Richiesta di Scambio Sicuro'),
+        content = ('**' .. InvLocale.text('%s** vuole avviare uno scambio sicuro di oggetti con te.') .. '\n\n' .. InvLocale.text('Vuoi accettare e aprire il tavolo di scambio?')):format(senderName or InvLocale.text('Uno sconosciuto vicino')),
         centered = true,
         cancel = true,
         labels = {
-            confirm = 'Accetta Scambio',
-            cancel = 'Rifiuta'
+            confirm = InvLocale.text('Accetta Scambio'),
+            cancel = InvLocale.text('Rifiuta')
         }
     })
     return res == 'confirm'
@@ -501,7 +501,7 @@ end
 local function quickTradeCommand()
     local nearby = buildEnrichedNearbyPlayersList()
     if #nearby == 0 then
-        lib.notify({
+        InvLocale.notify({
             title = 'Scambio',
             description = 'Nessun giocatore nelle vicinanze (entro 3.5m). Se sei admin puoi usare /tradetest per provare da solo!',
             type = 'warning',
@@ -520,7 +520,7 @@ local function quickTradeCommand()
     for _, pl in ipairs(nearby) do
         opts[#opts + 1] = {
             title = pl.name,
-            description = ('Posizione: %s • Distanza: %sm'):format(pl.dir or 'Vicino', tostring(pl.dist)),
+            description = InvLocale.text('Posizione: %s • Distanza: %sm'):format(InvLocale.text(pl.dir or 'Vicino'), tostring(pl.dist)),
             icon = pl.isMasked and 'mask' or 'user',
             onSelect = function()
                 setHighlightedTradeTarget(nil)
@@ -530,7 +530,7 @@ local function quickTradeCommand()
     end
     lib.registerContext({
         id = 'arcane_trade_target_picker',
-        title = '🔄 Scegli con chi Scambiare',
+        title = InvLocale.text('🔄 Scegli con chi Scambiare'),
         onExit = function()
             setHighlightedTradeTarget(nil)
         end,

@@ -174,3 +174,9 @@ This resource is released **FREE** for the FiveM community under the [Arcane Non
 - ✅ **Allowed**: Free to download, use, and customize on your FiveM server.
 - ❌ **Prohibited**: Selling, reselling on Tebex/Discord, bundling inside paid server packs, re-uploading as your own work, or removing author credits.
 
+
+## Languages
+
+Open the palette button in the inventory header and select a language. The choice is saved locally in a FiveM resource KVP on this client. The default for new clients is **English**. Set `InvConfig.Locale` and `InvConfig.FallbackLocale` in `shared/config.lua` to change the defaults. Missing entries use English, then the original Italian text. FiveM key mapping labels are registered at resource startup. Server command help uses the server default.
+
+To add a language, copy `locales/en.json` to a new file such as `locales/pt.json`, translate the values only, then add `"pt": "Português"` to `locales/languages.json`. Restart the resource. Use UTF-8 and keep all placeholders (`%s`, `%d`, `%%`) in their original order. Keys are original Italian display strings. Keep item IDs and database values unchanged. For custom items add their original labels and descriptions to the catalogs.

@@ -11,11 +11,13 @@ local function drawStashBadge3D(coords, text)
     SetTextOutline()
     SetTextCentre(true)
     BeginTextCommandDisplayText('STRING')
-    AddTextComponentSubstringPlayerName(text)
+    AddTextComponentSubstringPlayerName(InvLocale.prompt(text))
     EndTextCommandDisplayText(sx, sy)
 end
 
 CreateThread(function()
+    local filter = InvClient.NewProximityFilter(45.0, spawnedStashProps)
+    local empty = {}
     while true do
         local sleep = 1000
         if InvClient.PlayerLoaded and not LocalPlayer.state['arcane:inCharCreator'] then
@@ -25,8 +27,8 @@ CreateThread(function()
             local nearestCfg = nil
             local nearestDist = 2.4
 
-            for idx, cfg in ipairs(InvConfig.WorldStashes or {}) do
-                local sPos = vec3(cfg.coords.x, cfg.coords.y, cfg.coords.z)
+            for _, item in ipairs(filter(InvConfig.WorldStashes or empty, pCoords)) do
+                local idx, cfg, sPos = item.id, item.data, item.pos
                 local dist = #(pCoords - sPos)
 
                 if dist < 45.0 then
@@ -57,7 +59,7 @@ CreateThread(function()
                         end
                     end
 
-                    if dist <= nearestDist and not IsPedInAnyVehicle(ped, false) and not InvClient.IsBusy() then
+                    if dist <= nearestDist and not IsPedInAnyVehicle(ped, false) then
                         nearestDist = dist
                         nearestIdx = idx
                         nearestCfg = cfg
@@ -74,7 +76,7 @@ CreateThread(function()
                 local prompt = ('[TAB] Apri %s'):format(nearestCfg.label)
                 if stashTextShown ~= prompt then
                     stashTextShown = prompt
-                    lib.showTextUI(prompt, { position = 'right-center' })
+                    lib.showTextUI(InvLocale.text(prompt), { position = 'right-center' })
                 end
             elseif stashTextShown then
                 lib.hideTextUI()
@@ -115,7 +117,7 @@ function InvClient.OpenWorldStashByIndex(worldStashIdx)
     if res and res.ok and res.stashId then
         return InvClient.OpenInventory(res.stashId, nil, { allowWhileBusy = true })
     elseif res and res.reason then
-        lib.notify({ title = 'Deposito', description = res.reason, type = 'error' })
+        InvLocale.notify({ title = 'Deposito', description = res.reason, type = 'error' })
     end
     return false
 end

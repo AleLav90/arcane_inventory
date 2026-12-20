@@ -64,7 +64,7 @@ CreateThread(function()
 
         local ok = lib.progressBar({
             duration = duration,
-            label = actionLabel,
+            label = InvLocale.text(actionLabel),
             useWhileDead = false,
             canCancel = true,
             disable = {
@@ -99,13 +99,13 @@ CreateThread(function()
         end
 
         if not closestPlayer then
-            lib.notify({ title = 'Inventario', description = 'Nessun giocatore ferito nelle vicinanze!', type = 'error' })
+            InvLocale.notify({ title = 'Inventario', description = 'Nessun giocatore ferito nelle vicinanze!', type = 'error' })
             return 0
         end
 
         local ok = lib.progressBar({
             duration = 5000,
-            label = 'Rianimando giocatore...',
+            label = InvLocale.text('Rianimando giocatore...'),
             useWhileDead = false,
             canCancel = true,
             disable = { move = true, car = true, combat = true },

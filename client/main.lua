@@ -130,7 +130,7 @@ local function updateSecondaryTracking(sec)
 end
 
 local function notify(msg, nType, duration)
-    lib.notify({
+    InvLocale.notify({
         title = 'Inventario',
         description = msg,
         type = nType or 'inform',
@@ -532,13 +532,13 @@ RegisterCommand('+arcane_inv', function()
     handleInventoryToggleKey()
 end, false)
 RegisterCommand('-arcane_inv', function() end, false)
-RegisterKeyMapping('+arcane_inv', 'Apri Zaino / Inventario Vicino', 'keyboard', InvConfig.OpenKey or 'TAB')
+RegisterKeyMapping('+arcane_inv', InvLocale.text('Apri Zaino / Inventario Vicino'), 'keyboard', InvConfig.OpenKey or 'TAB')
 
 RegisterCommand('+arcane_inv_alt', function()
     handleInventoryToggleKey()
 end, false)
 RegisterCommand('-arcane_inv_alt', function() end, false)
-RegisterKeyMapping('+arcane_inv_alt', 'Apri Zaino / Inventario Vicino (Alt)', 'keyboard', InvConfig.SecondaryOpenKey or 'F2')
+RegisterKeyMapping('+arcane_inv_alt', InvLocale.text('Apri Zaino / Inventario Vicino (Alt)'), 'keyboard', InvConfig.SecondaryOpenKey or 'F2')
 
 for i = 1, (InvConfig.HotbarSlots or 5) do
     local cmdName = ('+arcane_hotbar_%d'):format(i)
@@ -549,7 +549,7 @@ for i = 1, (InvConfig.HotbarSlots or 5) do
         TriggerServerEvent('arcane_inventory:server:useSlot', i)
     end, false)
     RegisterCommand(('-arcane_hotbar_%d'):format(i), function() end, false)
-    RegisterKeyMapping(cmdName, ('Usa Slot Rapido %d'):format(i), 'keyboard', tostring(i))
+    RegisterKeyMapping(cmdName, InvLocale.text(('Usa Slot Rapido %d'):format(i)), 'keyboard', tostring(i))
 end
 
 local BlockedWeaponControls = {
@@ -711,13 +711,15 @@ RegisterCommand('+arcane_weapon_reload', function()
     end
 end, false)
 RegisterCommand('-arcane_weapon_reload', function() end, false)
-RegisterKeyMapping('+arcane_weapon_reload', 'Ricarica Arma Impugnata', 'keyboard', 'R')
+RegisterKeyMapping('+arcane_weapon_reload', InvLocale.text('Ricarica Arma Impugnata'), 'keyboard', 'R')
 
 CreateThread(function()
     SetWeaponsNoAutoswap(true)
     local cachedWName = nil
     local cachedWDef = nil
     local cachedWHash = 0
+    -- These controls must stay disabled every frame, even when unarmed.
+    local DisableControlAction, HudWeaponWheelIgnoreSelection = DisableControlAction, HudWeaponWheelIgnoreSelection
 
     while true do
         Wait(0)
@@ -752,7 +754,8 @@ CreateThread(function()
 
             if cachedWDef and cachedWDef.ammoItem and HasPedGotWeapon(ped, cachedWHash, false) then
                 local totalAmmo = GetAmmoInPedWeapon(ped, cachedWHash)
-                local _, clipAmmo = GetAmmoInClip(ped, cachedWHash)
+                local _, clipAmmo
+                if totalAmmo > 0 then _, clipAmmo = GetAmmoInClip(ped, cachedWHash) end
 
                 if totalAmmo <= 0 then
                     DisableControlAction(0, 24, true)
@@ -955,7 +958,7 @@ local function drawDropLabel3D(coords, text)
     SetTextOutline()
     SetTextCentre(true)
     BeginTextCommandDisplayText('STRING')
-    AddTextComponentSubstringPlayerName(text)
+    AddTextComponentSubstringPlayerName(InvLocale.prompt(text))
     EndTextCommandDisplayText(sx, sy)
 end
 
@@ -969,7 +972,27 @@ RegisterNetEvent('arcane_inventory:client:syncDrops', function(drops)
     end
 end)
 
+-- Keep a 5 m margin so movement cannot skip an entry crossing the render radius.
+-- Include existing props once outside the radius for normal cleanup.
+function InvClient.NewProximityFilter(radius, spawned)
+    local origin, previous, nearby
+    return function(entries, pos)
+        if entries ~= previous or not origin or #(pos - origin) >= 5.0 then
+            origin, previous, nearby = pos, entries, {}
+            for id, entry in pairs(entries) do
+                local c = entry.coords
+                local point = vec3(c.x, c.y, c.z)
+                if spawned[id] or #(point - pos) <= radius + 5.0 then
+                    nearby[#nearby + 1] = { id = id, data = entry, pos = point }
+                end
+            end
+        end
+        return nearby
+    end
+end
+
 CreateThread(function()
+    local filter = InvClient.NewProximityFilter(35.0, spawnedDropProps)
     local textShown = false
     while true do
         local sleep = 1000
@@ -978,14 +1001,19 @@ CreateThread(function()
             local pCoords = GetEntityCoords(ped)
             local nearAnyDrop = false
 
-            for id, d in pairs(worldDrops) do
-                local dVec = vec3(d.coords.x, d.coords.y, d.coords.z)
+            for _, item in ipairs(filter(worldDrops, pCoords)) do
+                local id, d, dVec = item.id, item.data, item.pos
                 local dist = #(pCoords - dVec)
 
                 if dist < 35.0 then
                     if not spawnedDropProps[id] or not DoesEntityExist(spawnedDropProps[id]) then
                         local model = InvConfig.DropProp or `prop_med_bag_01b`
                         lib.requestModel(model, 3000)
+                        if worldDrops[id] ~= d then
+                            SetModelAsNoLongerNeeded(model)
+                            sleep = 0
+                            break
+                        end
                         local obj = CreateObject(model, dVec.x, dVec.y, dVec.z - 0.92, false, false, false)
                         PlaceObjectOnGroundProperly(obj)
                         FreezeEntityPosition(obj, true)
@@ -1018,8 +1046,8 @@ CreateThread(function()
 
             if nearAnyDrop and not textShown and not InvClient.IsBusy() then
                 textShown = true
-                lib.showTextUI('[TAB] Ispeziona Bottino a Terra')
-            elseif (not nearAnyDrop or InvClient.IsBusy()) and textShown then
+                lib.showTextUI(InvLocale.text('[TAB] Ispeziona Bottino a Terra'))
+            elseif textShown and (not nearAnyDrop or InvClient.IsBusy()) then
                 textShown = false
                 lib.hideTextUI()
             end
@@ -1144,7 +1172,7 @@ RegisterNUICallback('toggleEquippedRadio', function(_, cb)
         TriggerServerEvent('arcane_radio:server:togglePortableRadio')
     else
         TriggerEvent('arcane_inventory:client:onRadioToggle')
-        lib.notify({ title = 'Radio', description = 'Ricetrasmittente portatile attiva.', type = 'inform' })
+        InvLocale.notify({ title = 'Radio', description = 'Ricetrasmittente portatile attiva.', type = 'inform' })
     end
     cb({ ok = true })
 end)

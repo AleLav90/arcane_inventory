@@ -1,5 +1,9 @@
 InvConfig = {}
 
+-- Default for new players. See locales/languages.json.
+InvConfig.Locale = 'en'
+InvConfig.FallbackLocale = 'en'
+
 -- =========================================================================
 -- MODALITÀ FRAMEWORK & AUTO-BRIDGE UNIVERSALE
 -- =========================================================================

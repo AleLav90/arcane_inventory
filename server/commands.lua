@@ -1,11 +1,11 @@
 local Core = InvBridge
 
 lib.addCommand('giveitem', {
-    help = 'Consegna un oggetto nell\'inventario di un giocatore',
+    help = InvLocale.text('Consegna un oggetto nell\'inventario di un giocatore'),
     params = {
-        { name = 'target', type = 'playerId', help = 'ID giocatore' },
-        { name = 'item', type = 'string', help = 'Nome oggetto (es. water, medkit, WEAPON_PISTOL)' },
-        { name = 'count', type = 'number', help = 'Quantità', optional = true }
+        { name = 'target', type = 'playerId', help = InvLocale.text('ID giocatore') },
+        { name = 'item', type = 'string', help = InvLocale.text('Nome oggetto (es. water, medkit, WEAPON_PISTOL)') },
+        { name = 'count', type = 'number', help = InvLocale.text('Quantità'), optional = true }
     },
     restricted = 'group.admin'
 }, function(source, args)
@@ -16,17 +16,17 @@ lib.addCommand('giveitem', {
     if ok then
         Core:Notify(args.target, ('Hai ricevuto %dx %s'):format(qty, args.item), 'success')
         if source > 0 and source ~= args.target then
-            TriggerClientEvent('ox_lib:notify', source, { description = ('Dato %dx %s a %s'):format(qty, args.item, info.name), type = 'success' })
+            TriggerClientEvent('ox_lib:notify', source, { description = InvLocale.text(('Dato %dx %s a %s'):format(qty, args.item, info.name), source), type = 'success' })
         end
     elseif source > 0 then
-        TriggerClientEvent('ox_lib:notify', source, { description = ('Errore giveitem: %s'):format(tostring(err)), type = 'error' })
+        TriggerClientEvent('ox_lib:notify', source, { description = InvLocale.text(('Errore giveitem: %s'):format(tostring(err)), source), type = 'error' })
     end
 end)
 
 lib.addCommand('clearinv', {
-    help = 'Svuota l\'inventario di un giocatore',
+    help = InvLocale.text('Svuota l\'inventario di un giocatore'),
     params = {
-        { name = 'target', type = 'playerId', help = 'ID giocatore', optional = true }
+        { name = 'target', type = 'playerId', help = InvLocale.text('ID giocatore'), optional = true }
     },
     restricted = 'group.admin'
 }, function(source, args)
@@ -36,11 +36,11 @@ lib.addCommand('clearinv', {
 end)
 
 lib.addCommand('openstash', {
-    help = 'Crea o apre qualsiasi Stash Persistente su database (per test o amministrazione)',
+    help = InvLocale.text('Crea o apre qualsiasi Stash Persistente su database (per test o amministrazione)'),
     params = {
-        { name = 'id', type = 'string', help = 'ID univoco dello stash (es. cassa_test, armadio_vip)' },
-        { name = 'slots', type = 'number', help = 'Numero slot (default 30)', optional = true },
-        { name = 'kg', type = 'number', help = 'Peso massimo in kg (default 60)', optional = true }
+        { name = 'id', type = 'string', help = InvLocale.text('ID univoco dello stash (es. cassa_test, armadio_vip)') },
+        { name = 'slots', type = 'number', help = InvLocale.text('Numero slot (default 30)'), optional = true },
+        { name = 'kg', type = 'number', help = InvLocale.text('Peso massimo in kg (default 60)'), optional = true }
     },
     restricted = 'group.admin'
 }, function(source, args)

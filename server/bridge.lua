@@ -358,11 +358,12 @@ local function ensureExternalProfile(src)
 end
 
 function InvBridge:Notify(src, msg, nType, duration)
+    msg = InvLocale.text(msg, src)
     if InvBridge.Framework == 'arcane' then
         return exports['arcane_core']:Notify(src, msg, nType, duration)
     end
     TriggerClientEvent('ox_lib:notify', src, {
-        title = 'Inventario',
+        title = InvLocale.text('Inventario', src),
         description = msg,
         type = nType or 'inform',
         duration = duration or 3500,

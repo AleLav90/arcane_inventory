@@ -7,7 +7,7 @@ local function notify(src, msg, nType, dur)
     if Core and Core.Notify then
         Core:Notify(src, msg, nType or 'inform', dur or 3500)
     else
-        TriggerClientEvent('ox_lib:notify', src, { title = 'Inventario', description = msg, type = nType or 'inform', duration = dur or 3500 })
+        TriggerClientEvent('ox_lib:notify', src, { title = InvLocale.text('Inventario', src), description = InvLocale.text(msg, src), type = nType or 'inform', duration = dur or 3500 })
     end
 end
 
@@ -204,9 +204,9 @@ function InvServer.BotAddItem(bot, itemName, count, metadata)
 end
 
 lib.addCommand('tradetest', {
-    help = 'Evoca/Configura il Bot di Test (pose: handsup | dead | normal | off) per testare Scambio e Perquisizione Tarkov da solo',
+    help = InvLocale.text('Evoca/Configura il Bot di Test (pose: handsup | dead | normal | off) per testare Scambio e Perquisizione Tarkov da solo'),
     params = {
-        { name = 'pose', type = 'string', help = 'handsup (default) | dead (a terra) | normal | off', optional = true }
+        { name = 'pose', type = 'string', help = InvLocale.text('handsup (default) | dead (a terra) | normal | off'), optional = true }
     },
     restricted = 'group.admin'
 }, function(source, args)

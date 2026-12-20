@@ -18,6 +18,7 @@ ui_page 'html/index.html'
 shared_scripts {
     '@ox_lib/init.lua',
     'shared/config.lua',
+    'shared/locale.lua',
     'shared/items.lua',
     'shared/weapons_custom.lua'
 }
@@ -55,6 +56,8 @@ files {
     'html/themes/*.css',
     'html/assets/survivor.png',
     'html/app.js',
+    'html/locale.js',
+    'locales/*.json',
     'html/assets/logo.png',
     'html/assets/paperdoll_body.png',
     'html/assets/items/*'

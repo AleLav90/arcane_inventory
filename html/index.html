@@ -215,6 +215,7 @@
                         <div class="hud-theme-picker" id="hud-theme-picker">
                             <button type="button" id="btn-hud-theme" class="layout-ctrl-btn theme-btn" title="Stile HUD Inventario (7 Varianti)">🎨</button>
                             <div id="hud-theme-popover" class="hud-theme-popover hidden">
+                                <label class="locale-row"><span>Lingua</span><select id="inventory-language"></select></label>
                                 <div class="theme-pop-title">STILE HUD INVENTARIO</div>
                                 <button type="button" class="theme-opt-btn active" data-hud-theme="default">
                                     <span class="theme-swatch sw-default"></span>
@@ -408,7 +409,7 @@
                     </div>
 
                     <div class="paperdoll-footer">
-                        Abiti, <strong>Mappa</strong>, <strong>Radio</strong>, <strong>Portachiavi</strong> e <strong>Giberna</strong> si aprono in finestre libere trascinabili
+                        Abiti, <strong>Mappa</strong>, <strong>Radio</strong>, <strong>Portachiavi</strong><span> e </span><strong>Giberna</strong> si aprono in finestre libere trascinabili
                     </div>
                 </section>
             </main>
@@ -433,6 +434,7 @@
         </div>
     </div>
 
+    <script src="locale.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
