@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Arcane Inventory UI</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="themes/layout.css" />
+    <link rel="stylesheet" href="themes/crystal.css" />
+    <link rel="stylesheet" href="themes/journal.css" />
+    <link rel="stylesheet" href="themes/tacticalpro.css" />
+</head>
+<body>
+    <div id="drag-ghost" class="hidden"></div>
+
+    <div id="slot-context-menu" class="ctx-menu hidden"></div>
+
+    <div id="inspect-3d-overlay" class="studio-3d-overlay hidden">
+        <header class="studio-3d-topbar">
+            <button type="button" id="btn-studio-back" class="studio-nav-btn">← TORNA ALL'INVENTARIO</button>
+            <div class="studio-title-block">
+                <span id="studio-eyebrow" class="studio-eyebrow">ISPEZIONE & PERSONALIZZAZIONE 3D</span>
+                <h2 id="studio-item-title">ARMA / OGGETTO</h2>
+                <span id="studio-item-sub" class="studio-sub">100% Durabilità</span>
+            </div>
+            <button type="button" id="btn-studio-reset" class="studio-nav-btn ghost">↺ RESET VISUALE</button>
+        </header>
+
+        <div class="studio-3d-body">
+            <div id="studio-3d-drag-zone" class="studio-drag-zone">
+                <div class="studio-controls-hint">
+                    🖱️ Trascina col tasto sinistro per ruotare a 360° • Rotellina per Zoom • <strong>ESC</strong> per tornare all'inventario
+                </div>
+            </div>
+
+            <aside id="studio-side-panel" class="studio-side-panel">
+                <div class="studio-panel-header">
+                    <h3 id="studio-panel-heading">🔧 MODULI & ACCESSORI ARMA</h3>
+                    <span id="studio-panel-badge" class="studio-panel-badge">0 Montati</span>
+                </div>
+                <div id="studio-panel-content" class="studio-panel-content"></div>
+            </aside>
+        </div>
+    </div>
+
+    <div id="split-qty-modal" class="split-modal-overlay hidden">
+        <div class="split-modal-card">
+            <div class="split-modal-header">
+                <div id="split-item-icon" class="split-item-icon">📦</div>
+                <div class="split-item-meta">
+                    <span class="split-eyebrow">STOCCAGGIO NUMERATO (CTRL + CLICK)</span>
+                    <h3 id="split-item-title">Oggetto</h3>
+                    <span id="split-item-avail" class="split-avail-sub">Disponibili: x1</span>
+                </div>
+            </div>
+
+            <div class="split-controls">
+                <div class="split-presets">
+                    <button type="button" class="split-preset-btn" data-preset="1">1</button>
+                    <button type="button" class="split-preset-btn" data-preset="quarter">1/4</button>
+                    <button type="button" class="split-preset-btn" data-preset="half">Metà</button>
+                    <button type="button" class="split-preset-btn" data-preset="all">Tutti</button>
+                </div>
+
+                <div class="split-stepper-row">
+                    <button type="button" id="btn-split-minus" class="split-step-btn">−</button>
+                    <input id="split-qty-input" type="number" min="1" value="1" />
+                    <button type="button" id="btn-split-plus" class="split-step-btn">+</button>
+                </div>
+
+                <input id="split-qty-slider" type="range" min="1" max="1" value="1" />
+            </div>
+
+            <div class="split-actions">
+                <button type="button" id="btn-split-transfer" class="split-btn primary">📦 SPOSTA</button>
+                <button type="button" id="btn-split-divide" class="split-btn secondary">✂️ DIVIDI QUI</button>
+                <button type="button" id="btn-split-cancel" class="split-btn ghost">ANNULLA</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="give-player-modal" class="split-modal-overlay hidden">
+        <div class="split-modal-card give-modal-card">
+            <div class="split-modal-header">
+                <div id="give-modal-icon" class="split-item-icon">🤝</div>
+                <div class="split-item-meta">
+                    <span id="give-modal-eyebrow" class="split-eyebrow">PASSAGGIO MANO-A-MANO</span>
+                    <h3 id="give-modal-title">Dai a Giocatore Vicino</h3>
+                    <span id="give-modal-sub" class="split-avail-sub">Seleziona un sopravvissuto entro 3.5m</span>
+                </div>
+            </div>
+
+            <div id="give-players-list" class="give-players-list"></div>
+
+            <div id="give-qty-section" class="split-controls">
+                <div class="split-presets">
+                    <button type="button" class="give-preset-btn split-preset-btn" data-preset="1">1</button>
+                    <button type="button" class="give-preset-btn split-preset-btn" data-preset="half">Metà</button>
+                    <button type="button" class="give-preset-btn split-preset-btn" data-preset="all">Tutti</button>
+                </div>
+                <div class="split-stepper-row">
+                    <button type="button" id="btn-give-minus" class="split-step-btn">−</button>
+                    <input id="give-qty-input" type="number" min="1" value="1" />
+                    <button type="button" id="btn-give-plus" class="split-step-btn">+</button>
+                </div>
+            </div>
+
+            <div class="split-actions">
+                <button type="button" id="btn-give-confirm" class="split-btn primary">🤝 CONSEGNA</button>
+                <button type="button" id="btn-give-refresh" class="split-btn secondary">↻ AGGIORNA</button>
+                <button type="button" id="btn-give-cancel" class="split-btn ghost">CHIUDI</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="trade-overlay" class="trade-overlay hidden">
+        <div class="trade-shell">
+            <header class="trade-topbar">
+                <div class="trade-title-wrap">
+                    <span class="trade-badge-icon">🔄</span>
+                    <div>
+                        <div class="trade-eyebrow">SCAMBIO SICURO BILATERALE • PROTEZIONE ANTI-TRUFFA</div>
+                        <h2 id="trade-header-title">TAVOLO DI SCAMBIO</h2>
+                    </div>
+                </div>
+                <div id="trade-status-banner" class="trade-status-banner">
+                    Clicca sugli oggetti del tuo zaino per aggiungerli all'offerta. Ogni modifica azzera le conferme.
+                </div>
+                <button type="button" id="btn-trade-cancel" class="studio-nav-btn ghost">✕ ANNULLA SCAMBIO</button>
+            </header>
+
+            <div class="trade-columns">
+                <section class="trade-card">
+                    <div class="trade-card-header">
+                        <h3>🎒 IL TUO ZAINO</h3>
+                        <span id="trade-my-inv-weight" class="internal-weight-pill">0.0 / 30.0 kg</span>
+                    </div>
+                    <div class="section-caption">CLICCA PER OFFRIRE • CTRL+CLICK PER SCEGLIERE QUANTITÀ</div>
+                    <div id="trade-player-grid" class="slot-grid cols-5 trade-inv-grid"></div>
+                </section>
+
+                <section id="trade-my-panel" class="trade-card trade-offer-card">
+                    <div class="trade-card-header">
+                        <div>
+                            <div class="trade-side-eyebrow">CIÒ CHE STAI CEDENDO</div>
+                            <h3>📤 LA TUA OFFERTA</h3>
+                        </div>
+                        <div class="trade-header-pills">
+                            <span id="trade-my-offer-weight" class="internal-weight-pill">0.0 kg</span>
+                            <span id="trade-my-ready-chip" class="trade-ready-chip">⏳ IN PREPARAZIONE</span>
+                        </div>
+                    </div>
+                    <div class="section-caption">CLICCA SU UNO SLOT OFFERTO PER RIMUOVERLO • AGGIUNGI VALUTE QUI SOTTO</div>
+                    <div id="trade-my-currencies" class="trade-currencies-strip"></div>
+                    <div id="trade-my-offer-grid" class="slot-grid cols-4 trade-offer-grid"></div>
+                    <div class="trade-offer-actions">
+                        <button type="button" id="btn-trade-clear" class="split-btn ghost">🗑 SVUOTA</button>
+                        <button type="button" id="btn-trade-ready" class="trade-confirm-btn">✅ CONFERMA OFFERTA</button>
+                    </div>
+                </section>
+
+                <section id="trade-their-panel" class="trade-card trade-offer-card their-side">
+                    <div class="trade-card-header">
+                        <div>
+                            <div class="trade-side-eyebrow">CIÒ CHE RICEVERAI</div>
+                            <h3 id="trade-partner-heading">📥 OFFERTA PARTNER</h3>
+                        </div>
+                        <div class="trade-header-pills">
+                            <span id="trade-their-offer-weight" class="internal-weight-pill">0.0 kg</span>
+                            <span id="trade-their-ready-chip" class="trade-ready-chip">⏳ IN ATTESA</span>
+                        </div>
+                    </div>
+                    <div class="section-caption">PASSA IL MOUSE SUGLI OGGETTI PER VERIFICARE INTEGRITÀ E DETTAGLI</div>
+                    <div id="trade-their-currencies" class="trade-currencies-strip partner-strip"></div>
+                    <div id="trade-their-offer-grid" class="slot-grid cols-4 trade-offer-grid"></div>
+                    <div id="trade-inspector" class="inspector-box trade-inspector-box">
+                        <div class="inspector-empty">Passa il cursore su qualsiasi oggetto offerto per ispezionarne durabilità, targa o accessori arma.</div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <div id="persistent-hotbar" class="hidden">
+        <div id="persistent-hotbar-slots" class="hotbar-column"></div>
+    </div>
+
+    <div id="inventory-modal" class="hidden">
+        <div class="inv-shell">
+            <header class="inv-topbar" id="inv-panel-topbar" data-layout-panel="topbar" data-panel-drag-handle="topbar">
+                <div class="survivor-identity">
+                    <img src="assets/logo.png" alt="Server Logo" class="inv-brand-logo" />
+                    <div>
+                        <div id="ui-brand-tag" class="brand-tag">ARCANE // SURVIVAL GEAR</div>
+                        <h1 id="ui-player-name">Sopravvissuto</h1>
+                        <span id="ui-faction-badge" class="faction-chip">Nomade</span>
+                    </div>
+                </div>
+
+                <nav class="inv-tabs">
+                    <button class="tab-btn active" data-tab="inventory">🎒 EQUIPAGGIAMENTO & ZAINO</button>
+                    <button id="tab-btn-skills" class="tab-btn" data-tab="skills">🧬 ABILITÀ <span id="skill-points-dot" class="pts-badge hidden">0</span></button>
+                    <button type="button" id="btn-open-trade" class="trade-top-btn" title="Avvia uno Scambio Sicuro con un giocatore vicino (o col Bot /tradetest)">🔄 SCAMBIA</button>
+                </nav>
+
+                <div class="currencies">
+                    <button type="button" id="ui-cash-wrap" class="curr-item curr-interactive curr-cash" data-currency-account="cash" title="Contanti in tasca • Clicca per Consegnare, Depositare o Posare a terra">💵 $<span id="ui-cash">0</span></button>
+                    <button type="button" id="ui-dirty-wrap" class="curr-item curr-interactive curr-dirty" data-currency-account="dirty_money" title="Soldi Sporchi in tasca • Clicca per Consegnare, Depositare o Posare a terra">🩸 $<span id="ui-dirty">0</span></button>
+                    <button type="button" id="ui-scrap-wrap" class="curr-item curr-interactive curr-scrap" data-currency-account="scrap" title="Rottami in tasca • Clicca per Consegnare, Depositare o Posare a terra">🔩 <span id="ui-scrap">0</span> Rottami</button>
+                    <div class="qty-control">
+                        <label>Qtà:</label>
+                        <input id="move-qty" type="number" min="0" placeholder="Tutti" />
+                    </div>
+                    <div class="layout-controls">
+                        <div class="hud-theme-picker" id="hud-theme-picker">
+                            <button type="button" id="btn-hud-theme" class="layout-ctrl-btn theme-btn" title="Stile HUD Inventario (7 Varianti)">🎨</button>
+                            <div id="hud-theme-popover" class="hud-theme-popover hidden">
+                                <div class="theme-pop-title">STILE HUD INVENTARIO</div>
+                                <button type="button" class="theme-opt-btn active" data-hud-theme="default">
+                                    <span class="theme-swatch sw-default"></span>
+                                    <span class="theme-opt-text">
+                                        <strong>Classico Arcane</strong>
+                                        <small>Originale scuro &amp; ambra</small>
+                                    </span>
+                                </button>
+                                <button type="button" class="theme-opt-btn" data-hud-theme="tactical">
+                                    <span class="theme-swatch sw-tactical"></span>
+                                    <span class="theme-opt-text">
+                                        <strong>Tactical Extraction</strong>
+                                        <small>Griglia Mil-Sim &amp; bande categoria</small>
+                                    </span>
+                                </button>
+                                <button type="button" class="theme-opt-btn" data-hud-theme="glass">
+                                    <span class="theme-swatch sw-glass"></span>
+                                    <span class="theme-opt-text">
+                                        <strong>Obsidian Glass RP</strong>
+                                        <small>Vetro fumé traslucido &amp; ciano</small>
+                                    </span>
+                                </button>
+                                <button type="button" class="theme-opt-btn" data-hud-theme="wasteland">
+                                    <span class="theme-swatch sw-wasteland"></span>
+                                    <span class="theme-opt-text">
+                                        <strong>Wasteland Survivor</strong>
+                                        <small>Carbone caldo &amp; arancio brace</small>
+                                    </span>
+                                </button>
+                                <button type="button" class="theme-opt-btn" data-hud-theme="crystal">
+                                    <span class="theme-swatch sw-crystal"></span>
+                                    <span class="theme-opt-text"><strong>Arcane Crystal</strong><small>Vetro blu e verde acqua</small></span>
+                                </button>
+                                <button type="button" class="theme-opt-btn" data-hud-theme="journal">
+                                    <span class="theme-swatch sw-journal"></span>
+                                    <span class="theme-opt-text"><strong>Arcane Field Journal</strong><small>Carta, inchiostro e timbri</small></span>
+                                </button>
+                                <button type="button" class="theme-opt-btn" data-hud-theme="tacticalpro">
+                                    <span class="theme-swatch sw-tacticalpro"></span>
+                                    <span class="theme-opt-text"><strong>Arcane Tactical Pro</strong><small>Grafite e arancio tattico</small></span>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="button" id="btn-layout-lock" class="layout-ctrl-btn" title="Pannelli trascinabili dalle testate • Clicca per bloccare il layout">🔓</button>
+                        <button type="button" id="btn-layout-reset" class="layout-ctrl-btn reset" title="Ripristina posizione predefinita di tutti i riquadri">↺</button>
+                    </div>
+                </div>
+            </header>
+
+            <main id="tab-inventory" class="inv-workspace-3col">
+                <section class="inv-card ground-column" id="secondary-column-card" data-layout-panel="secondary" data-sec-theme="ground">
+                    <div id="secondary-context-banner" class="sec-context-banner" data-sec-theme="ground" data-panel-drag-handle="secondary">
+                        <div class="sec-banner-top">
+                            <div id="secondary-type-icon" class="sec-type-icon">🫳</div>
+                            <div class="sec-banner-headings">
+                                <div class="sec-eyebrow-row">
+                                    <span><span class="panel-drag-grip" aria-hidden="true">⋮⋮</span><span id="secondary-eyebrow" class="sec-eyebrow">NESSUN CONTENITORE APERTO</span></span>
+                                    <span id="stash-persist-badge" class="persist-chip hidden" title="Il contenuto viene salvato permanentemente su database">💾 SALVATO</span>
+                                </div>
+                                <h2 id="secondary-title">A TERRA (TRASCINA QUI PER GETTARE)</h2>
+                            </div>
+                        </div>
+                        <div class="sec-banner-bottom">
+                            <div class="weight-meter">
+                                <span id="secondary-slots-text" class="sec-slots-pill">24 Slot</span>
+                                <span id="secondary-weight-text">0.0 / 60.0 kg</span>
+                                <div class="weight-bar"><div id="secondary-weight-fill"></div></div>
+                            </div>
+                            <div class="sec-header-right">
+                                <button type="button" id="btn-sort-secondary" class="qol-sort-btn compact hidden" title="Ordina e compatta questo deposito (mantiene fissi gli slot bloccati 🔒)">⇅ ORDINA</button>
+                                <button id="btn-take-all" class="take-all-btn hidden" title="Raccogli tutti gli oggetti nello zaino (ignora eventuali slot bloccati 🔒)">⬇ PRENDI TUTTO</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="section-caption" id="secondary-caption">TASTO DESTRO MENU • SHIFT+CLICK SPOSTA • CTRL+CLICK QUANTITÀ</div>
+                    <div id="secondary-grid" class="slot-grid cols-4"></div>
+
+                    <div id="item-inspector" class="inspector-box">
+                        <div class="inspector-empty">
+                            Passa o clicca su un oggetto per i dettagli • <strong>Tasto Destro</strong> menu azioni
+                        </div>
+                    </div>
+                </section>
+
+                <section class="inv-card backpack-column" id="inv-panel-backpack" data-layout-panel="backpack">
+                    <div class="panel-header" data-panel-drag-handle="backpack">
+                        <h2><span class="panel-drag-grip" aria-hidden="true">⋮⋮</span>ZAINO SOPRAVVISSUTO</h2>
+                        <div class="weight-meter">
+                            <span id="player-weight-text">0.0 / 30.0 kg</span>
+                            <div class="weight-bar"><div id="player-weight-fill"></div></div>
+                        </div>
+                    </div>
+
+                    <div class="inv-qol-toolbar">
+                        <div class="qol-search-row">
+                            <div class="qol-search-box">
+                                <span class="qol-search-icon" aria-hidden="true">🔍</span>
+                                <input id="inv-search-input" type="text" placeholder="Cerca oggetto, calibro, serie o targa..." autocomplete="off" spellcheck="false" />
+                                <button type="button" id="btn-clear-search" class="qol-clear-btn hidden" title="Cancella ricerca">✕</button>
+                            </div>
+                            <button type="button" id="btn-sort-backpack" class="qol-sort-btn" title="Ordina e compatta lo zaino (preserva Barra Rapida 1-5 e slot bloccati 🔒)">⇅ ORDINA</button>
+                        </div>
+                        <div id="inv-category-pills" class="qol-filter-pills">
+                            <button type="button" class="qol-cat-pill active" data-cat="all">Tutti</button>
+                            <button type="button" class="qol-cat-pill fav-pill" data-cat="locked" title="Oggetti Preferiti / Bloccati (ALT + Click su uno slot)">🔒</button>
+                            <button type="button" class="qol-cat-pill" data-cat="weapon" title="Armi e Accessori">🔫 Armi</button>
+                            <button type="button" class="qol-cat-pill" data-cat="ammo" title="Munizioni">🔸 Muniz.</button>
+                            <button type="button" class="qol-cat-pill" data-cat="medical" title="Cure e Medicinali">🩹 Cure</button>
+                            <button type="button" class="qol-cat-pill" data-cat="food_drink" title="Cibo e Bevande">🥫 Viveri</button>
+                            <button type="button" class="qol-cat-pill" data-cat="clothing" title="Abiti, Corpetti e Zaini">🧥 Abiti</button>
+                            <button type="button" class="qol-cat-pill" data-cat="gear" title="Attrezzi, Chiavi e Dotazione">🧰 Attrezzi</button>
+                            <button type="button" class="qol-cat-pill" data-cat="material" title="Materiali e Componenti">🔩 Mater.</button>
+                        </div>
+                    </div>
+
+                    <div class="section-caption quick-caption">BARRA RAPIDA (TASTI 1 - 5) • ALT+CLICK BLOCCA PREFERITO</div>
+                    <div id="player-hotbar-grid" class="slot-grid hotbar-grid cols-5"></div>
+
+                    <div class="section-caption">CONTENUTO ZAINO</div>
+                    <div id="player-backpack-grid" class="slot-grid cols-5"></div>
+                </section>
+
+                <section class="paperdoll-column" id="inv-panel-equipment" data-layout-panel="equipment">
+                    <div class="paperdoll-header" data-panel-drag-handle="equipment">
+                        <h2><span class="panel-drag-grip" aria-hidden="true">⋮⋮</span>EQUIPAGGIAMENTO INDOSSATO</h2>
+                        <span id="equip-count-badge" class="rotate-hint">🛡️ 0 / 11 Indossati</span>
+                    </div>
+
+                    <div class="preview-modes" role="group" aria-label="Anteprima personaggio">
+                        <button type="button" data-preview-choice="integrated" title="Mantiene la visuale di gioco">3D</button>
+                        <button type="button" data-preview-choice="static">Statico</button>
+                        <button type="button" data-preview-choice="anatomy">Sagoma</button>
+                    </div>
+                    <div id="char-preview-stage" class="paperdoll-stage">
+                        <span id="preview-hint" hidden></span>
+                        <div class="stage-corner tl"></div>
+                        <div class="stage-corner tr"></div>
+                        <div class="stage-corner bl"></div>
+                        <div class="stage-corner br"></div>
+
+                        <div class="anatomy-canvas">
+                            <img src="assets/paperdoll_body.png" alt="Corpo Equipaggiamento" class="anatomy-figure" draggable="false" />
+
+                            <svg class="anatomy-hud-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                                <line x1="36" y1="8.5"  x2="50" y2="6" />
+                                <circle cx="50" cy="6" r="0.9" />
+                                <line x1="66" y1="14"   x2="51" y2="12.5" />
+                                <circle cx="51" cy="12.5" r="0.9" />
+                                <line x1="18.5" y1="27.5" x2="35" y2="23.5" />
+                                <circle cx="35" cy="23.5" r="0.9" />
+                                <line x1="81.5" y1="32" x2="62" y2="26" />
+                                <circle cx="62" cy="26" r="0.9" />
+                                <line x1="18.5" y1="54" x2="38" y2="49" />
+                                <circle cx="38" cy="49" r="0.9" />
+                                <line x1="18.5" y1="78.5" x2="39" y2="57" />
+                                <circle cx="39" cy="57" r="0.9" />
+                                <line x1="81.5" y1="78.5" x2="61" y2="57" />
+                                <circle cx="61" cy="57" r="0.9" />
+                                <circle cx="50" cy="34" r="1.1" />
+                                <circle cx="81.5" cy="56" r="1.0" />
+                                <circle cx="50" cy="64" r="1.1" />
+                                <circle cx="50" cy="88.5" r="1.1" />
+                            </svg>
+
+                            <div id="eq-slot-wrap-head"  class="anatomy-node pos-head"></div>
+                            <div id="eq-slot-wrap-face"  class="anatomy-node pos-face"></div>
+
+                            <div class="anatomy-node pos-back back-slot-group">
+                                <div id="eq-slot-wrap-back"></div>
+                                <button id="btn-open-worn-bag" class="open-bag-btn hidden" title="Apri lo scomparto interno persistente dello zaino indossato">📂 APRI ZAINO</button>
+                            </div>
+
+                            <div id="eq-slot-wrap-radio" class="anatomy-node pos-radio utility-node"></div>
+                            <div id="eq-slot-wrap-map"   class="anatomy-node pos-map utility-node"></div>
+
+                            <div class="anatomy-node pos-keys back-slot-group utility-node">
+                                <div id="eq-slot-wrap-keys"></div>
+                                <button id="btn-open-keyring" class="open-bag-btn open-keys-btn" title="Apri il Portachiavi Auto persistente (10 slot)">🔑 APRI CHIAVI</button>
+                            </div>
+
+                            <div class="anatomy-node pos-ammo back-slot-group utility-node">
+                                <div id="eq-slot-wrap-ammo"></div>
+                                <button id="btn-open-ammo-pouch" class="open-bag-btn open-ammo-btn hidden" title="Apri il Borsello / Giberna Portamunizioni">🧨 APRI GIBERNA</button>
+                            </div>
+
+                            <div id="eq-slot-wrap-body"  class="anatomy-node pos-body"></div>
+                            <div id="eq-slot-wrap-hands" class="anatomy-node pos-hands"></div>
+                            <div id="eq-slot-wrap-legs"  class="anatomy-node pos-legs"></div>
+                            <div id="eq-slot-wrap-feet"  class="anatomy-node pos-feet"></div>
+                        </div>
+                    </div>
+
+                    <div class="paperdoll-footer">
+                        Abiti, <strong>Mappa</strong>, <strong>Radio</strong>, <strong>Portachiavi</strong> e <strong>Giberna</strong> si aprono in finestre libere trascinabili
+                    </div>
+                </section>
+            </main>
+
+            <div id="floating-stashes-layer" class="floating-stashes-layer"></div>
+
+            <main id="tab-skills" class="skills-workspace hidden" data-layout-panel="skills">
+                <div class="rpg-summary" data-panel-drag-handle="skills">
+                    <div class="rpg-level-card">
+                        <div class="big-lvl">LIVELLO <span id="rpg-level">1</span></div>
+                        <div class="xp-line">Esperienza: <span id="rpg-xp">0</span> / <span id="rpg-xp-req">250</span> XP</div>
+                        <div class="xp-progress"><div id="rpg-xp-fill"></div></div>
+                    </div>
+                    <div class="rpg-points-card">
+                        <span>Punti Abilità Disponibili</span>
+                        <strong id="rpg-points">0</strong>
+                    </div>
+                </div>
+
+                <div id="skills-list" class="skills-grid"></div>
+            </main>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+body[data-hud-theme="tacticalpro"] {
+    --surface: linear-gradient(115deg,#21262bf5,#0b0e11eb);
+    --tile: linear-gradient(155deg,#272c30bf,#101214e0);
+    --ink: #f8f8f6;
+    --accent: #ff8a15;
+    --edge: #828b9380;
+    --radius: 3px;
+    --heading: Impact,'Arial Narrow',sans-serif;
+    --on-accent: #180e03;
+}
+body[data-hud-theme="tacticalpro"] :is(.panel-header,.paperdoll-header) {
+    padding: 0 0 .7em .7em;
+    border-left: 4px solid var(--accent);
+    border-bottom: 1px solid var(--edge);
+}
+body[data-hud-theme="tacticalpro"] #player-hotbar-grid { padding-top: 6px; border-top: 2px solid var(--accent); }
+body[data-hud-theme="tacticalpro"] #tab-inventory .paperdoll-stage {
+    background: repeating-linear-gradient(90deg,#ffffff06 0 1px,transparent 1px 25px),
+                repeating-linear-gradient(#ffffff06 0 1px,transparent 1px 25px);
+}
+body[data-hud-theme="tacticalpro"] :is(#insp-use-item,#btn-take-all) {
+    background: repeating-linear-gradient(-55deg,#191919 0 3px,transparent 3px 6px) right/15px 100% no-repeat var(--accent);
+    padding-right: 22px;
+    font: 16px var(--heading);
+    letter-spacing: .05em;
+}

@@ -1,0 +1,17 @@
+body[data-hud-theme="crystal"] {
+    --surface: linear-gradient(145deg,#19374bee,#0b2031d9);
+    --tile: linear-gradient(155deg,#a1e2ff19,#0d1e2c70);
+    --ink: #f0fbff;
+    --accent: #70f4ce;
+    --edge: #a7e6fb54;
+    --radius: 14px;
+    --heading: 'Segoe UI', sans-serif;
+    --on-accent: #092f32;
+}
+body[data-hud-theme="crystal"] #inv-panel-equipment {
+    background: radial-gradient(ellipse,#497d8e50,#0a1c2ca6);
+}
+body[data-hud-theme="crystal"] #tab-inventory .paperdoll-stage { background: transparent; border: 0; }
+body[data-hud-theme="crystal"] .stage-corner { display: none; }
+body[data-hud-theme="crystal"] #item-inspector { box-shadow: inset 0 1px 14px #87ffe71f; }
+body[data-hud-theme="crystal"] #insp-use-item { box-shadow: 0 0 15px #60ffce40; }

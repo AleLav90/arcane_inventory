@@ -1,0 +1,199 @@
+#hud-theme-popover { max-height: 65vh; overflow-y: auto; }
+#hud-theme-popover button { flex-shrink: 0; }
+.inv-topbar:has(.theme-btn.is-open) { z-index: 99 !important; }
+.sw-crystal { background: linear-gradient(130deg,#14364c,#60f5ce); }
+.sw-journal { background: linear-gradient(130deg,#fae8c5 55%,#912e1e 55%); }
+.sw-tacticalpro { background: linear-gradient(130deg,#191919 55%,#ff8000 55%); }
+
+.custom-workspace #tab-inventory {
+    grid-template-columns: minmax(0,30fr) minmax(0,40fr) minmax(0,30fr);
+    gap: .8vw;
+}
+.custom-workspace #inv-panel-equipment { order: -1; }
+.custom-workspace #secondary-column-card { order: 1; }
+.custom-workspace :is(.inv-topbar,.inv-card,.paperdoll-column) {
+    background: var(--surface);
+    border: 1px solid var(--edge);
+    border-radius: var(--radius);
+    padding: clamp(8px,1vw,18px);
+    gap: clamp(5px,1vh,12px);
+    min-width: 0;
+    min-height: 0;
+    color: var(--ink);
+}
+.custom-workspace :is(.panel-header,.paperdoll-header) h2 {
+    font: 800 clamp(12px,1.12vw,21px)/1.1 var(--heading);
+    letter-spacing: .035em;
+    color: var(--ink);
+}
+.custom-workspace :is(.brand-tag,.section-caption,.paperdoll-footer strong,.slot-hotkey,.insp-title,.rotate-hint) { color: var(--accent); }
+.custom-workspace :is(.tab-btn.active,.qol-cat-pill.active,.qol-sort-btn,.take-all-btn,.open-bag-btn) {
+    color: var(--on-accent);
+    background: var(--accent);
+    border-color: var(--accent);
+    border-radius: var(--radius);
+}
+.custom-workspace :is(.take-all-btn,.qol-sort-btn,.open-bag-btn):hover { filter: brightness(1.16); }
+.custom-workspace #player-weight-fill { background: var(--accent); }
+.custom-workspace #tab-inventory :is(.paperdoll-stage,.inv-qol-toolbar,.inspector-box,.paperdoll-footer,.inv-slot) {
+    background: var(--tile);
+    border: 1px solid var(--edge);
+    border-radius: var(--radius);
+    box-shadow: none;
+}
+.custom-workspace #tab-inventory .inv-slot:is(:hover,.slot-hover,.slot-compatible,.slot-equipped,.slot-filter-match) {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+}
+.custom-workspace .slot-grid .inv-slot { height: clamp(64px,9.4vh,108px); }
+.custom-workspace .slot-grid .slot-icon { height: clamp(24px,4.4vh,58px); width: 65%; }
+.custom-workspace .slot-grid .slot-label { font-size: clamp(9px,.68vw,13px); }
+.custom-workspace #item-inspector {
+    overflow: auto;
+    max-height: 29vh;
+    padding: 1vw;
+}
+.custom-workspace .insp-title { flex-direction: column; gap: .4em; font-size: clamp(12px,.95vw,18px); }
+.custom-workspace .insp-title span + span { font-size: .85em; color: var(--ink); }
+.custom-workspace .insp-icon-wrap {
+    float: left;
+    width: clamp(48px,5vw,110px);
+    height: clamp(48px,5vw,110px);
+    font-size: 3vw;
+    margin-right: .8vw;
+}
+.custom-workspace .insp-icon-wrap .slot-icon-img { width: 100%; height: 100%; }
+.custom-workspace #insp-use-item { flex: 1; padding: 8px; }
+:is(.custom-workspace,.preview-model) .anatomy-canvas { width: 100%; }
+:is(.custom-workspace,.preview-model) .anatomy-figure {
+    content: url('../assets/survivor.png');
+    width: 56%;
+    opacity: 1;
+    filter: drop-shadow(0 6px 10px #0007);
+}
+:is(.custom-workspace,.preview-model) .anatomy-hud-lines { display: none; }
+:is(.custom-workspace,.preview-model) .anatomy-node .inv-slot {
+    width: clamp(52px,5vw,102px);
+    height: clamp(44px,8vh,94px);
+}
+:is(.custom-workspace,.preview-model) .anatomy-node .slot-icon { height: min(3vh,36px); }
+:is(.custom-workspace,.preview-model) .anatomy-node:is(.pos-head,.pos-body,.pos-back,.pos-map,.pos-keys) { left: 14%; }
+:is(.custom-workspace,.preview-model) .anatomy-node:is(.pos-face,.pos-radio,.pos-hands,.pos-legs,.pos-feet,.pos-ammo) { left: 86%; }
+:is(.custom-workspace,.preview-model) .anatomy-node:is(.pos-head,.pos-face) { top: 9%; }
+:is(.custom-workspace,.preview-model) .anatomy-node.pos-body { top: 26%; }
+:is(.custom-workspace,.preview-model) .anatomy-node.pos-back { top: 46%; }
+:is(.custom-workspace,.preview-model) .anatomy-node.pos-map { top: 67%; }
+:is(.custom-workspace,.preview-model) .anatomy-node.pos-keys { top: 86%; }
+:is(.custom-workspace,.preview-model) .anatomy-node.pos-radio { top: 24%; }
+:is(.custom-workspace,.preview-model) .anatomy-node.pos-hands { top: 39%; }
+.custom-workspace:not([data-hud-theme="crystal"]) .quick-caption { order: 2; }
+.custom-workspace:not([data-hud-theme="crystal"]) #player-hotbar-grid { order: 3; }
+@media (max-height: 800px), (max-width: 1400px) {
+    .custom-workspace .inv-topbar { flex-wrap: wrap; padding: 6px 10px; }
+    .custom-workspace :is(.tab-btn,.trade-top-btn,.curr-item) { font-size: 10px; padding: 5px; }
+    .custom-workspace .inv-card { gap: 5px; padding: 8px; }
+    :is(.custom-workspace,.preview-model) .anatomy-node .inv-slot { height: 7.6vh; padding: 4px 2px; }
+    :is(.custom-workspace,.preview-model) .anatomy-node .slot-label { -webkit-line-clamp: 1; }
+    .custom-workspace .paperdoll-footer { padding: 4px; }
+    .custom-workspace .sec-banner-bottom { flex-wrap: wrap; }
+}
+
+.custom-workspace .inv-shell { width: min(94vw, 1980px); height: min(92vh, 1180px); max-height: 92vh; }
+:is(.custom-workspace,.preview-model) .anatomy-canvas { container-type: size; }
+:is(.custom-workspace,.preview-model) .anatomy-node .inv-slot {
+    height: min(12cqh, 102px);
+    width: min(22cqw, 106px);
+}
+:is(.custom-workspace,.preview-model) .anatomy-node .open-bag-btn {
+    width: min(24cqw, 106px);
+    padding: 2px;
+    line-height: 1.05;
+}
+:is(.custom-workspace,.preview-model) .anatomy-node.pos-ammo { top: 57.5%; }
+:is(.custom-workspace,.preview-model) .anatomy-node.pos-legs { top: 77%; }
+:is(.custom-workspace,.preview-model) .anatomy-node.pos-feet { top: 92%; }
+:is(.custom-workspace,.preview-model) .anatomy-node .slot-icon { height: min(5cqh,40px); }
+
+.custom-workspace .paperdoll-header h2 { font-weight: 600; }
+.custom-workspace .insp-title > span:first-child { display: flex; align-items: center; }
+.custom-workspace .insp-icon-wrap { flex-shrink: 0; }
+
+.custom-workspace .sec-banner-bottom, .custom-workspace .sec-header-right { flex-wrap: wrap; }
+
+.preview-modes {
+    display: flex;
+    flex: none;
+    gap: 3px;
+    background: #101923d9;
+    border-radius: 6px;
+    padding: 3px;
+}
+.preview-modes button {
+    flex: 1;
+    color: #e4e9ef;
+    font: 700 clamp(10px,.72vw,14px)/1.3 "Segoe UI",sans-serif;
+    background: transparent;
+    border: 0;
+    border-radius: 4px;
+    padding: 4px 1px;
+    cursor: pointer;
+}
+.preview-modes button:hover { background: #ffffff20; }
+.preview-modes button[aria-pressed=true] {
+    background: var(--accent,#fbbf24);
+    color: var(--on-accent,#171717);
+}
+body[data-preview=anatomy] #char-preview-stage .anatomy-figure {
+    content: normal;
+    width: auto;
+    filter: none;
+    mix-blend-mode: normal;
+}
+body.preview-live #inv-panel-equipment,
+body.preview-live #tab-inventory #char-preview-stage {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+body.preview-live #inv-panel-equipment :is(h2,.rotate-hint) { color: #fff; }
+body.preview-live #char-preview-stage .anatomy-figure { visibility: hidden; }
+body.preview-live #char-preview-stage { cursor: grab; }
+body.preview-live #char-preview-stage:active { cursor: grabbing; }
+body.preview-live #inv-panel-equipment .inv-slot { background: #111a23e6 !important; color: white; }
+body.preview-live #inv-panel-equipment :is(.slot-label,.slot-placeholder-name,.slot-count) { color: #fff !important; }
+#preview-hint {
+    position: absolute;
+    z-index: 5;
+    bottom: 1%;
+    left: 26%;
+    width: 48%;
+    padding: 3px;
+    font-size: clamp(9px,.62vw,12px);
+    text-align: center;
+    pointer-events: none;
+    color: white;
+    background: #101923cc;
+    border-radius: 5px;
+}
+
+/* Keep controls legible over a changing world background. */
+.preview-modes button { white-space: nowrap; padding-inline: 1px; }
+body.preview-live[data-preview="integrated"] #inv-panel-equipment .paperdoll-header,
+body.preview-live[data-preview="integrated"] #inv-panel-equipment .paperdoll-footer {
+    background: rgba(13,20,27,.84);
+    color: #fff;
+    border-radius: 5px;
+}
+body.preview-live[data-preview="integrated"] #inv-panel-equipment .rotate-hint {
+    background: #192532;
+}
+
+/* Keep the boots clear and leave the full stage available for rotation. */
+body.preview-live[data-preview="integrated"] #preview-hint {
+    top: 1%;
+    bottom: auto;
+    font-size: clamp(9px, 1.65cqh, 12px);
+    line-height: 1.15;
+}
+body.preview-live[data-preview="integrated"] #char-preview-stage {
+    container-type: size;
+}
